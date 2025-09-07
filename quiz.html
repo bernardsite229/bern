@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BeninQuiz - Quiz par niveaux</title>
+  <style>
+    body {
+      background-color: #333366;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h1, h2 {
+      color: white;
+    }
+
+    .level-button, .option-button, .next-button {
+      padding: 12px 24px;
+      margin: 10px;
+      font-size: 16px;
+      border: none;
+      background-color: #FFD700;
+      color: #000;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .level-button:hover,
+    .option-button:hover:not(:disabled),
+    .next-button:hover:not(:disabled) {
+      background-color: #e6c200;
+    }
+
+    .option-button {
+      display: block;
+      width: 80%;
+      max-width: 300px;
+      margin: 10px auto;
+    }
+
+    .question-container {
+      margin-top: 30px;
+    }
+
+    .result-container {
+      margin-top: 50px;
+      font-size: 20px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>BeninQuiz</h1>
+  <h2>Entre ton nom pour jouer</h2>
+<input type="text" id="playerName" placeholder="Ton nom" style="padding: 10px; font-size: 16px; border-radius: 6px; border: none; margin-bottom: 20px; width: 80%; max-width: 300px;" />
+
+<h2>Choisis ton niveau</h2>
+<div id="levelSelection">
+  <button class="level-button" onclick="startQuiz('facile')">Facile</button>
+  <button class="level-button" onclick="startQuiz('moyen')">Moyen</button>
+  <button class="level-button" onclick="startQuiz('difficile')">Difficile</button>
+</div>
+
+  <div id="quizContainer" class="question-container hidden">
+    <h2 id="questionText"></h2>
+    <div id="optionsContainer"></div>
+    <button class="next-button" onclick="nextQuestion()" disabled>Suivant</button>
+  </div>
+<div id="resultContainer" class="result-container hidden">
+  Bravo <span id="playerNameDisplay"></span> !<br>
+  Ton score : <span id="scoreDisplay"></span> / <span id="totalQuestions"></span>
+    <button class="level-button" onclick="returnToLevelSelection()">Retour au choix du niveau</button>
+  </div>
+
+  <script>
+    const questions = {
+      facile: [
+        { question: "Quelle est la capitale du Bénin ?", options: ["Cotonou", "Porto-Novo", "Parakou"], answer: 1 },
+        { question: "Quel est le drapeau du Bénin ?", options: ["Vert, jaune, rouge", "Bleu, blanc, rouge", "Noir et jaune"], answer: 0 },
+        { question: "Quelle langue est majoritairement parlée au Bénin ?", options: ["Français", "Anglais", "Fon"], answer: 0 },
+        { question: "Quel fruit est très populaire au Bénin ?", options: ["Mangue", "Banane", "Pomme"], answer: 0 },
+        { question: "Quelle danse traditionnelle est pratiquée au Bénin ?", options: ["Agbadja", "Salsa", "Tango"], answer: 0 },
+        { question: "Le Bénin est situé sur quel continent ?", options: ["Asie", "Afrique", "Europe"], answer: 1 },
+        { question: "Quelle est la monnaie utilisée au Bénin ?", options: ["Franc CFA", "Dollar", "Euro"], answer: 0 },
+        { question: "Le Bénin est bordé par quel océan ?", options: ["Atlantique", "Indien", "Pacifique"], answer: 0 },
+        { question: "Quelle est la principale religion au Bénin ?", options: ["Christianisme", "Islam", "Bouddhisme"], answer: 0 },
+        { question: "Le Bénin était autrefois appelé ?", options: ["Dahomey", "Ghana", "Togo"], answer: 0 }
+      ],
+      moyen: [
+        { question: "Qui est le premier président du Bénin indépendant ?", options: ["Hubert Maga", "Nicéphore Soglo", "Patrice Talon"], answer: 0 },
+        { question: "En quelle année le Bénin a-t-il obtenu son indépendance ?", options: ["1960", "1950", "1975"], answer: 0 },
+        { question: "Quel est le plus grand parc national au Bénin ?", options: ["Pendjari", "W", "Kano"], answer: 0 },
+        { question: "Quelle est la capitale économique du Bénin ?", options: ["Cotonou", "Porto-Novo", "Abomey"], answer: 0 },
+        { question: "Quelle est la langue maternelle la plus parlée au Bénin ?", options: ["Fon", "Yoruba", "Goun"], answer: 0 },
+        { question: "Qui est le président actuel du Bénin ? (2025)", options: ["Patrice Talon", "Hubert Maga", "Thomas Boni Yayi"], answer: 0 },
+        { question: "Quelle est la principale exportation du Bénin ?", options: ["Coton", "Pétrole", "Or"], answer: 0 },
+        { question: "Quelle religion traditionnelle est très pratiquée au Bénin ?", options: ["Vaudou", "Christianisme", "Islam"], answer: 0 },
+        { question: "Quel est le surnom du Bénin ?", options: ["Pays des Merveilles", "Pays des Lions", "Pays des Aigles"], answer: 0 },
+        { question: "Quel est le nom de l'ancien royaume situé au Bénin ?", options: ["Dahomey", "Ashanti", "Zulu"], answer: 0 }
+      ],
+      difficile: [
+        { question: "Qui a fondé le royaume du Dahomey ?", options: ["Houegbadja", "Béhanzin", "Glele"], answer: 0 },
+        { question: "Quel est le nombre officiel de départements au Bénin ?", options: ["7", "12", "16"], answer: 1 },
+        { question: "En quelle année Patrice Talon a-t-il été élu président ?", options: ["2015", "2020", "2016"], answer: 2 },
+        { question: "Quelle est la capitale du département de l'Atlantique ?", options: ["Cotonou", "Abomey", "Ouidah"], answer: 2 },
+        { question: "Quel est le nom du festival traditionnel célébré au Bénin ?", options: ["Fête du Vodoun", "Carnaval", "Festival de Jazz"], answer: 0 },
+        { question: "Quel fleuve traverse le Bénin ?", options: ["Niger", "Ouémé", "Congo"], answer: 1 },
+        { question: "Quel est le nom du dernier roi du Dahomey ?", options: ["Béhanzin", "Houegbadja", "Glele"], answer: 0 },
+        { question: "Quelle année marque la fin de la monarchie au Dahomey ?", options: ["1900", "1950", "1890"], answer: 0 },
+        { question: "Quelle est la superficie approximative du Bénin ?", options: ["114,763 km²", "150,000 km²", "90,000 km²"], answer: 0 },
+        { question: "Quelle langue est utilisée dans les documents officiels au Bénin ?", options: ["Anglais", "Français", "Yoruba"], answer: 1 }
+      ]
+    };
+
+    let currentLevel = "";
+    let currentIndex = 0;
+    let score = 0;
+
+    function startQuiz(level) {
+  const name = document.getElementById("playerName").value.trim();
+  if (name === "") {
+     alert("Veuillez entrer votre nom avant de commencer !");
+    return;
+  }
+
+  currentLevel = level;
+  currentIndex = 0;
+  score = 0;
+  document.getElementById("levelSelection").classList.add("hidden");
+  document.getElementById("quizContainer").classList.remove("hidden");
+  showQuestion();
+}
+ 
+
+    function showQuestion() {
+      const currentQuestion = questions[currentLevel][currentIndex];
+      document.getElementById("questionText").innerText = currentQuestion.question;
+
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+
+      currentQuestion.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-button";
+        btn.innerText = option;
+        btn.onclick = () => selectAnswer(index);
+        optionsContainer.appendChild(btn);
+      });
+
+      document.querySelector(".next-button").disabled = true;
+    }
+
+    function selectAnswer(selectedIndex) {
+      const currentQuestion = questions[currentLevel][currentIndex];
+      const buttons = document.querySelectorAll(".option-button");
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === currentQuestion.answer) {
+          btn.style.backgroundColor = "#4CAF50"; // vert = bonne réponse
+        }
+        if (idx === selectedIndex && selectedIndex !== currentQuestion.answer) {
+          btn.style.backgroundColor = "#f44336"; // rouge = mauvaise réponse
+        }
+      });
+
+      if (selectedIndex === currentQuestion.answer) {
+        score++;
+      }
+
+      document.querySelector(".next-button").disabled = false;
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < questions[currentLevel].length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+function showResult() {
+  document.getElementById("quizContainer").classList.add("hidden");
+
+  const playerName = document.getElementById("playerName").value;
+  document.getElementById("playerNameDisplay").innerText = playerName;
+  document.getElementById("scoreDisplay").innerText = score;
+  document.getElementById("totalQuestions").innerText = questions[currentLevel].length;
+
+  document.getElementById("resultContainer").classList.remove("hidden");
+}
+
+function returnToLevelSelection() {
+  document.getElementById("resultContainer").classList.add("hidden");
+  document.getElementById("levelSelection").classList.remove("hidden");
+}
+  </script>
+</body>
+</html>
